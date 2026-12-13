@@ -53,6 +53,32 @@
             app:layout_constraintTop_toBottomOf="@id/title"
             tools:text="Текст заметки" />
 
+        <LinearLayout
+            android:id="@+id/move_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageButton
+                android:id="@+id/btn_move_up"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/move_up"
+                android:src="@drawable/ic_arrow_up" />
+
+            <ImageButton
+                android:id="@+id/btn_move_down"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/move_down"
+                android:src="@drawable/ic_arrow_down" />
+        </LinearLayout>
+
         <ImageButton
             android:id="@+id/btn_star"
             android:layout_width="48dp"
@@ -60,7 +86,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/star_button"
             android:src="@drawable/ic_star_outlined"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/move_buttons"
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

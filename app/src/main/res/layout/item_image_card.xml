@@ -55,6 +55,32 @@
             app:layout_constraintStart_toEndOf="@id/image_post"
             tools:text="Текст поста" />
 
+        <LinearLayout
+            android:id="@+id/move_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="@id/image_post"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/image_post">
+
+            <ImageButton
+                android:id="@+id/btn_move_up"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/move_up"
+                android:src="@drawable/ic_arrow_up" />
+
+            <ImageButton
+                android:id="@+id/btn_move_down"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/move_down"
+                android:src="@drawable/ic_arrow_down" />
+        </LinearLayout>
+
         <ImageButton
             android:id="@+id/btn_like"
             android:layout_width="48dp"
@@ -63,7 +89,7 @@
             android:contentDescription="@string/like_button"
             android:src="@drawable/ic_heart_outlined"
             app:layout_constraintBottom_toBottomOf="@id/image_post"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/move_buttons"
             app:layout_constraintTop_toTopOf="@id/image_post" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
