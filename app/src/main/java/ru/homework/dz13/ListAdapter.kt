@@ -7,8 +7,13 @@ import ru.homework.dz13.databinding.ItemHeaderBinding
 import ru.homework.dz13.databinding.ItemImageCardBinding
 import ru.homework.dz13.databinding.ItemTextCardBinding
 
+//только рисует список и передаёт клики во вне
 class ListAdapter(
     private val items: MutableList<ListItem>,
+    private val onLikeClick: (Int) -> Unit,
+    private val onStarClick: (Int) -> Unit,
+    private val onMoveUp: (Int) -> Unit,
+    private val onMoveDown: (Int) -> Unit,
     private val onItemClick: (ListItem) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -18,14 +23,15 @@ class ListAdapter(
         const val TYPE_HEADER = 2
     }
 
-    class ImageCardHolder(val binding: ItemImageCardBinding) : RecyclerView.ViewHolder(binding.card) {
-        fun bind(
-            item: ListItem.ImagePost,
-            onLikeClick: (Int) -> Unit,
-            onMoveUp: (Int) -> Unit,
-            onMoveDown: (Int) -> Unit,
-            onItemClick: (ListItem) -> Unit
-        ) {
+    // Обновить данные списка ,вызывается из наблюдателя LiveData
+    fun updateData(newItems: List<ListItem>) {
+        items.clear()
+        items.addAll(newItems)
+        notifyDataSetChanged()
+    }
+
+    inner class ImageCardHolder(val binding: ItemImageCardBinding) : RecyclerView.ViewHolder(binding.card) {
+        fun bind(item: ListItem.ImagePost) {
             binding.title.text = item.title
             binding.body.text = item.body
             binding.btnLike.setImageResource(
@@ -38,14 +44,8 @@ class ListAdapter(
         }
     }
 
-    class TextNoteHolder(val binding: ItemTextCardBinding) : RecyclerView.ViewHolder(binding.card) {
-        fun bind(
-            item: ListItem.TextNote,
-            onStarClick: (Int) -> Unit,
-            onMoveUp: (Int) -> Unit,
-            onMoveDown: (Int) -> Unit,
-            onItemClick: (ListItem) -> Unit
-        ) {
+    inner class TextNoteHolder(val binding: ItemTextCardBinding) : RecyclerView.ViewHolder(binding.card) {
+        fun bind(item: ListItem.TextNote) {
             binding.title.text = item.title
             binding.body.text = item.body
             binding.btnStar.setImageResource(
@@ -58,8 +58,8 @@ class ListAdapter(
         }
     }
 
-    class HeaderHolder(val binding: ItemHeaderBinding) : RecyclerView.ViewHolder(binding.headerTitle) {
-        fun bind(item: ListItem.Header, onItemClick: (ListItem) -> Unit) {
+    inner class HeaderHolder(val binding: ItemHeaderBinding) : RecyclerView.ViewHolder(binding.headerTitle) {
+        fun bind(item: ListItem.Header) {
             binding.headerTitle.text = item.title
             binding.headerTitle.setOnClickListener { onItemClick(item) }
         }
@@ -82,64 +82,11 @@ class ListAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = items[position]) {
-            is ListItem.ImagePost -> (holder as ImageCardHolder).bind(
-                item, ::onLikeClick, ::onMoveUp, ::onMoveDown, onItemClick
-            )
-            is ListItem.TextNote -> (holder as TextNoteHolder).bind(
-                item, ::onStarClick, ::onMoveUp, ::onMoveDown, onItemClick
-            )
-            is ListItem.Header -> (holder as HeaderHolder).bind(item, onItemClick)
+            is ListItem.ImagePost -> (holder as ImageCardHolder).bind(item)
+            is ListItem.TextNote -> (holder as TextNoteHolder).bind(item)
+            is ListItem.Header -> (holder as HeaderHolder).bind(item)
         }
     }
 
     override fun getItemCount(): Int = items.size
-
-    /** Клик по сердечку: меняем лайк у поста и перерисовываем элемент. */
-    private fun onLikeClick(position: Int) {
-        val item = items[position]
-        if (item is ListItem.ImagePost) {
-            items[position] = item.copy(isLiked = !item.isLiked)
-            notifyItemChanged(position)
-        }
-    }
-
-    /** Клик по звёздочке: меняем «избранное» у заметки. */
-    private fun onStarClick(position: Int) {
-        val item = items[position]
-        if (item is ListItem.TextNote) {
-            items[position] = item.copy(isStarred = !item.isStarred)
-            notifyItemChanged(position)
-        }
-    }
-
-    /** Кнопка «вверх» на карточке. */
-    private fun onMoveUp(position: Int) {
-        if (position > 0) moveItem(position, position - 1)
-    }
-
-    /** Кнопка «вниз» на карточке. */
-    private fun onMoveDown(position: Int) {
-        if (position < items.size - 1) moveItem(position, position + 1)
-    }
-
-    // Переместить элемент
-    fun moveItem(from: Int, to: Int) {
-        if (from !in items.indices || to !in items.indices) return
-        val item = items.removeAt(from)
-        items.add(to, item)
-        notifyItemMoved(from, to)
-    }
-
-    /** Удалить элемент (свайп ItemTouchHelper). */
-    fun removeItem(position: Int) {
-        if (position !in items.indices) return
-        items.removeAt(position)
-        notifyItemRemoved(position)
-    }
-
-    /** FAB: добавляем элемент в конец списка. */
-    fun addItem(item: ListItem) {
-        items.add(item)
-        notifyItemInserted(items.size - 1)
-    }
 }
